@@ -28,20 +28,25 @@ Directory - Root directory
 ```
 
 ## Directory
+Internal name: `Package`
+
 Directories contain both sub `Directory` and `Object`s.
 
 ```
 WZ-INT - Amount of entries
 for i < Amount of entries; i++ {
-  UINT8 - Entry type
-  SERIALIZED-STRING - Entry name
-  WZ-INT - Entry size
-  WZ-INT - Unknown, reported as checksum
-  WZ-OFFSET - Entry data offset in file
+  UINT8 - Type (if & 1 then its a Directory, else its an Object)
+  SERIALIZED-STRING - Name
+  WZ-INT - Size
+  WZ-INT - Checksum
+  WZ-OFFSET - Entry data position in file
 }
 ```
 
 ### WZ-OFFSET
+Internal function name: `LoadPos`
+
+
 This value is pretty weird. It's a UINT32.
 To calculate the offset, you have to do this:
 ```
@@ -56,9 +61,6 @@ offset ^= encryptedOffset
 offset += (Absolute position of WZ content) * 2
 return offset
 ```
-
-## Image
-
 
 ## Other datatypes
 
