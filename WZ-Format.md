@@ -3,11 +3,10 @@ WZ files are the 'filesystem' files of the game MapleStory. They contain `Direct
 
 ## History
 Originally Wizet had plain `.img` files (serialized `Object`s) on the filesystem, built in a tree structure, with all having a main directory name (such as Character, Map, Etc and String).
-These files were read using the DLL's `PCOM.dll`, `Canvas.dll`, `Sound_DX8.dll` and `Shape2D.dll`.
-- PCOM.dll handles parsing `Object`s, `Property`s, `List`s (unused?), `UOL`s,
 
+At some point in time, Wizet decided to make files with the extension `wz`. These files contains the tree structure and its files.
 
-These files probably had issues regarding updating them, so they built the 
+An other thing they added was the support for encryption. They made `List.wz` (that is, ironically, no real wz file at all) with URI's to encrypted strings. If `PCOM.dll` finds this file, it'll initialize a list of these strings. This list will be checked everytime a string is being de/encoded. Each string that is 'inside' a URI (that is: a URI inside the list is the prefix of the URI of node of the string), it'll be en/decrypted.
 
 ### File format
 
@@ -34,7 +33,7 @@ Directories contain both sub `Directory` and `Object`s.
 ```
 WZ-INT - Amount of entries
 for i < Amount of entries; i++ {
-  BYTE - Entry type
+  UINT8 - Entry type
   SERIALIZED-STRING - Entry name
   WZ-INT - Entry size
   WZ-INT - Unknown, reported as checksum
