@@ -31,10 +31,11 @@ Directory - Root directory
 Internal name: `Package`
 
 Directories contain both sub `Directory` and `Object`s.
+Whenever an `Object` is found, treat is as one.
 
 ```
 WZ-INT - Amount of entries
-for i < Amount of entries; i++ {
+for i = 0; i < Amount of entries; i++ {
   UINT8 - Type (if & 1 then its a Directory, else its an Object)
   SERIALIZED-STRING - Name
   WZ-INT - Size
@@ -43,9 +44,72 @@ for i < Amount of entries; i++ {
 }
 ```
 
+## Object
+An `Object` is a string (telling which datatype will come) and then the datatype data.
+
+These datatypes are supported:
+- `Property`
+- `Canvas`
+- `Shape2D#Convex2D`
+- `Shape2D#Vector2D`
+- `UOL`
+- `Sound_DX8`
+
+```
+SERIALIZED-STRING - Typename
+... - The serialized datatype
+```
+
+## Property
+Contains a list of key-value pairs (map), where the key is a string, and the value is the Variant object.
+
+```
+UINT8 - Unknown, seems to be some identifier for PCOM.dll to read as a BMS config file (ascii), whenever not 0?
+UINT8 - Unknown, seems to be unused
+WZ-INT - Amount of variants
+for i = 0; i < Amount of variants; i++ {
+  SERIALIZED-STRING - Variant name (node name)
+  Variant - The variant
+}
+```
+
+## Variant
+An object that supports multiple types.
+
+```
+UINT8 - Type
+if Type == 0 {
+  // Object does not contain anything
+} else if Type == 2 || Type == 11 {
+  INT16 - Value
+} else if Type == 3 || Type == 19 {
+  WZ-INT - Value
+} else if Type == 20 {
+  WZ-LONG - Value
+} else if Type == 4 {
+  UINT8 - Flag for set float
+  if Flag for set float == 0x80 {
+    FLOAT32 - Value
+  } else {
+    // Default value is FLOAT32(0.0)
+  }
+} else if Type == 5 {
+  FLOAT64 - Value
+} else if Type == 8 {
+  SERIALIZED-STRING - Value
+} else if Type == 9 {
+  // An Object
+  INT32 - Size
+  Object - The serialized object (= Value)
+}
+```
+
+
+## Other datatypes
+
 ### WZ-OFFSET
 Internal function name: `LoadPos`
-
+Note: Only used in `Directory`s
 
 This value is pretty weird. It's a UINT32.
 To calculate the offset, you have to do this:
@@ -61,8 +125,6 @@ offset ^= encryptedOffset
 offset += (Absolute position of WZ content) * 2
 return offset
 ```
-
-## Other datatypes
 
 ### WZ-INT
 Read a signed byte first. If its -128, read INT32. Else, return signed byte as INT32
