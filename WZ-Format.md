@@ -6,7 +6,7 @@ Originally Wizet had plain `.img` files (serialized `Object`s) on the filesystem
 
 At some point in time, Wizet decided to make files with the extension `wz`. These files contains the tree structure and its files.
 
-An other thing they added was the support for encryption. They made `List.wz` (that is, ironically, no real wz file at all) with URI's to encrypted strings. If `PCOM.dll` finds this file, it'll initialize a list of these strings. This list will be checked everytime a string is being de/encoded. Each string that is 'inside' a URI (that is: a URI inside the list is the prefix of the URI of node of the string), it'll be en/decrypted.
+An other thing they added was the support for encryption. They made `List.wz` (that is, ironically, no real wz file at all) with URI's to encrypted strings. If `PCOM.dll` finds this file, it'll initialize a list of these strings. This list will be checked everytime a string is being de/encoded. Each string that is 'inside' a URI (that is: a URI inside the list is the prefix of the URI of node of the string), it'll be en/decrypted. This cryptography is pretty weak, as it use a single xor key for all the strings. This key is calculated like the MapleStory packet AES, but with a predefined IV for SEA and GMS.
 
 ### File format
 
@@ -46,6 +46,8 @@ for i = 0; i < Amount of entries; i++ {
 
 ## Object
 An `Object` is a string (telling which datatype will come) and then the datatype data.
+
+Values using a `#` will initialize the DLL before the `#` and tries to initialize the COM object with the name after the `#`.
 
 These datatypes are supported:
 - `Property`
